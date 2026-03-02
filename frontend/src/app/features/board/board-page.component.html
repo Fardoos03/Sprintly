@@ -1,0 +1,256 @@
+<section class="board-page fade-up">
+  <header class="board-header glass-card">
+    <div class="heading-copy">
+      <p class="kicker">Project Board</p>
+      <h2>{{ project?.name || 'Loading project...' }}</h2>
+      <p class="subtitle">{{ project?.description || 'Manage priorities and ownership across every stage.' }}</p>
+    </div>
+
+    <div class="board-header-meta">
+      <span class="chip">{{ totalTaskCount }} Tasks</span>
+      @if (canManageTasks) {
+      <button class="primary" type="button" (click)="openCreateModal()">New Task</button>
+      }
+    </div>
+  </header>
+
+  @if (loading()) {
+  <div class="loading-grid">
+    @for (loader of [1, 2, 3, 4]; track loader) {
+    <div class="column-skeleton"></div>
+    }
+  </div>
+  } @else {
+  <div class="board-grid" cdkDropListGroup>
+    @for (column of columns; track column.status) {
+    <article class="column glass-card">
+      <div class="column-head">
+        <h3>{{ column.status }}</h3>
+        <span>{{ column.tasks.length }}</span>
+      </div>
+
+      @if (canManageTasks) {
+      <button type="button" class="ghost-button" (click)="openCreateModal(column.status)">Add task</button>
+      }
+
+      <div
+        class="task-list"
+        cdkDropList
+        [cdkDropListData]="column.tasks"
+        [cdkDropListConnectedTo]="dropListIds"
+        [id]="getDropListId(column.status)"
+        (cdkDropListDropped)="drop($event, column.status)"
+      >
+        @if (!column.tasks.length) {
+        <p class="empty-column">No tasks in this stage.</p>
+        }
+
+        @for (task of column.tasks; track task.id) {
+        <article
+          class="task-card"
+          cdkDrag
+          tabindex="0"
+          (click)="openTaskDetails(task)"
+          (keydown.enter)="openTaskDetails(task)"
+          (keydown.space)="openTaskDetails(task); $event.preventDefault()"
+        >
+          <div class="card-top">
+            <span [ngClass]="['priority-tag', priorityClass(task.priority)]">{{ task.priority }}</span>
+            @if (canManageTasks) {
+            <button
+              type="button"
+              class="delete"
+              (click)="$event.stopPropagation(); deleteTask(task)"
+              aria-label="Delete task"
+            >
+              x
+            </button>
+            }
+          </div>
+
+          <h4>{{ task.title }}</h4>
+          <p>{{ taskPreview(task) }}</p>
+
+          <div class="card-footer">
+            <div class="avatar" [title]="task.assignee?.full_name || 'Unassigned'">
+              {{ initials(task.assignee?.full_name) }}
+            </div>
+
+            <select
+              #assigneeSelect
+              [value]="task.assignee_id ?? ''"
+              [disabled]="!canManageTasks"
+              (click)="$event.stopPropagation()"
+              (change)="updateAssignee(task, assigneeSelect.value)"
+              aria-label="Task assignee"
+            >
+              <option value="">Unassigned</option>
+              @for (user of users; track user.id) {
+              <option [value]="user.id">{{ user.full_name }}</option>
+              }
+            </select>
+          </div>
+        </article>
+        }
+      </div>
+    </article>
+    }
+  </div>
+  }
+</section>
+
+@if (createModalOpen()) {
+<div class="modal-backdrop" (click)="closeCreateModal()">
+  <div class="modal-card glass-card" (click)="$event.stopPropagation()">
+    <header>
+      <h3>Create task</h3>
+      <button type="button" class="close" (click)="closeCreateModal()" aria-label="Close modal">x</button>
+    </header>
+
+    <form [formGroup]="createTaskForm" (ngSubmit)="createTask()" class="create-form">
+      <label>
+        <span>Title</span>
+        <input type="text" formControlName="title" placeholder="Task title" />
+      </label>
+
+      <label>
+        <span>Description</span>
+        <textarea rows="4" formControlName="description" placeholder="Add context for this task"></textarea>
+      </label>
+
+      <section class="story-builder">
+        <div class="story-builder-head">
+          <h4>User Story Template</h4>
+          <p>As a role, I want an action, so that I get value.</p>
+        </div>
+
+        <div class="story-row">
+          <label>
+            <span>Role</span>
+            <input type="text" formControlName="story_role" placeholder="e.g. Product manager" />
+          </label>
+
+          <label>
+            <span>Action</span>
+            <input type="text" formControlName="story_action" placeholder="e.g. move tasks between sprint stages" />
+          </label>
+
+          <label>
+            <span>Value</span>
+            <input type="text" formControlName="story_value" placeholder="e.g. delivery progress stays visible" />
+          </label>
+        </div>
+
+        <p class="story-preview">{{ userStoryPreview() }}</p>
+
+        <label>
+          <span>Acceptance Criteria</span>
+          <textarea
+            rows="3"
+            formControlName="acceptance_criteria"
+            placeholder="One line per criterion&#10;- Task can be moved by drag-and-drop&#10;- New status is saved in backend"
+          ></textarea>
+        </label>
+
+        <ul class="quality-checks">
+          <li [class.done]="!storyDraftStarted() || storyTemplateComplete()">
+            Story sentence is complete (role + action + value)
+          </li>
+          <li [class.done]="acceptanceCriteriaItems().length > 0">At least one acceptance criterion is added</li>
+        </ul>
+
+        @if (storyQualityError()) {
+        <p class="error-text">{{ storyQualityError() }}</p>
+        }
+      </section>
+
+      <div class="split-row">
+        <label>
+          <span>Status</span>
+          <select formControlName="status">
+            @for (status of statuses; track status) {
+            <option [value]="status">{{ status }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          <span>Priority</span>
+          <select formControlName="priority">
+            @for (priority of ['Low', 'Medium', 'High', 'Urgent']; track priority) {
+            <option [value]="priority">{{ priority }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <label>
+        <span>Assignee</span>
+        <select formControlName="assignee_id">
+          <option [ngValue]="null">Unassigned</option>
+          @for (user of users; track user.id) {
+          <option [ngValue]="user.id">{{ user.full_name }} ({{ user.role }})</option>
+          }
+        </select>
+      </label>
+
+      <button class="primary" type="submit" [disabled]="creatingTask()">
+        @if (creatingTask()) {
+        <span class="button-loader"></span>
+        Creating...
+        } @else {
+        Create task
+        }
+      </button>
+    </form>
+  </div>
+</div>
+}
+
+@if (taskDetailsOpen()) {
+@if (selectedTask(); as task) {
+<div class="modal-backdrop" (click)="closeTaskDetails()">
+  <div class="modal-card task-details-modal glass-card" (click)="$event.stopPropagation()">
+    <header>
+      <div>
+        <h3>{{ task.title }}</h3>
+        <p class="detail-subtitle">Full task details and user story context</p>
+      </div>
+      <button type="button" class="close" (click)="closeTaskDetails()" aria-label="Close details">x</button>
+    </header>
+
+    <div class="details-meta-grid">
+      <p><span>Status</span><strong>{{ task.status }}</strong></p>
+      <p><span>Priority</span><strong>{{ task.priority }}</strong></p>
+      <p><span>Assignee</span><strong>{{ task.assignee?.full_name || 'Unassigned' }}</strong></p>
+      <p><span>Updated</span><strong>{{ task.updated_at | date : 'medium' }}</strong></p>
+    </div>
+
+    @if (selectedTaskDetails(); as details) {
+    <section class="details-section">
+      <h4>Description</h4>
+      <p>{{ details.summary || 'No free-form description added.' }}</p>
+    </section>
+
+    <section class="details-section">
+      <h4>User Story</h4>
+      <p>{{ details.userStory || 'No user story defined for this task.' }}</p>
+    </section>
+
+    <section class="details-section">
+      <h4>Acceptance Criteria</h4>
+      @if (details.acceptanceCriteria.length) {
+      <ol>
+        @for (criterion of details.acceptanceCriteria; track $index) {
+        <li>{{ criterion }}</li>
+        }
+      </ol>
+      } @else {
+      <p>No acceptance criteria defined.</p>
+      }
+    </section>
+    }
+  </div>
+</div>
+}
+}

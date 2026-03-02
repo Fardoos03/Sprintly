@@ -1,0 +1,86 @@
+<div class="shell" [class.collapsed]="isCollapsed()">
+  <aside class="sidebar glass-card">
+    <div class="brand-row">
+      <div class="brand-block">
+        <span class="brand-mark">S</span>
+        @if (!isCollapsed()) {
+        <div class="brand-copy">
+          <p class="brand-title">Sprintly</p>
+          <small>Project workspace</small>
+        </div>
+        }
+      </div>
+
+      <button
+        class="icon-button"
+        type="button"
+        (click)="toggleSidebar()"
+        [attr.aria-expanded]="!isCollapsed()"
+        aria-label="Toggle sidebar"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+    <nav class="main-nav">
+      <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 13h7V4H4v9Zm9 7h7v-9h-7v9ZM4 20h7v-5H4v5Zm9-11h7V4h-7v5Z" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+        @if (!isCollapsed()) {
+        <span>Dashboard</span>
+        }
+      </a>
+    </nav>
+
+    <section class="projects-section">
+      @if (!isCollapsed()) {
+      <div class="section-head">
+        <p>Projects</p>
+        <small>{{ projects.length }}</small>
+      </div>
+      }
+
+      @if (loadingProjects()) {
+      <div class="project-skeleton"></div>
+      <div class="project-skeleton"></div>
+      <div class="project-skeleton"></div>
+      } @else {
+      @if (!projects.length) {
+      <p class="empty-projects">No projects yet</p>
+      }
+      @for (project of projects; track project.id) {
+      <button type="button" class="project-link" (click)="goToProject(project.id)" [title]="project.name">
+        <span class="dot"></span>
+        @if (!isCollapsed()) {
+        <span class="project-name">{{ project.name }}</span>
+        }
+      </button>
+      }
+      }
+    </section>
+
+    <div class="user-card">
+      <div class="avatar">{{ userInitials(user?.full_name) }}</div>
+      @if (!isCollapsed()) {
+      <div class="identity">
+        <p>{{ user?.full_name }}</p>
+        <small>{{ user?.role | titlecase }}</small>
+      </div>
+      }
+      <button type="button" class="logout" (click)="logout()">
+        @if (isCollapsed()) {
+        Out
+        } @else {
+        Sign out
+        }
+      </button>
+    </div>
+  </aside>
+
+  <main class="content-area">
+    <router-outlet></router-outlet>
+  </main>
+</div>

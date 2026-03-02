@@ -1,0 +1,53 @@
+# macOS / system
+.DS_Store
+Thumbs.db
+
+# IDE/editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*.iml
+
+# Logs
+*.log
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Root env files (keep examples tracked)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Backend (Python/FastAPI)
+backend/.venv/
+backend/venv/
+backend/__pycache__/
+backend/**/*.py[cod]
+backend/.pytest_cache/
+backend/.mypy_cache/
+backend/.ruff_cache/
+backend/.coverage
+backend/htmlcov/
+backend/sprintly.db
+backend/*.db
+backend/.env
+backend/.env.local
+backend/.env.*.local
+!backend/.env.example
+
+# Frontend (Angular/Node)
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/cache/
+frontend/coverage/
+frontend/.sass-cache/
+frontend/.eslintcache
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
+
+# Local demo recordings
+demo.mov

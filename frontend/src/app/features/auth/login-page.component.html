@@ -1,0 +1,62 @@
+<section class="login-page">
+  <div class="login-layout fade-up">
+    <aside class="intro-panel">
+      <p class="kicker">Sprintly Workspace</p>
+      <h1>Build, track and deliver work with clarity.</h1>
+      <p class="subtitle">
+        A focused project environment for teams that need clear priorities, transparent ownership and faster delivery.
+      </p>
+
+      <div class="feature-list">
+        <p><span></span> Project-level visibility</p>
+        <p><span></span> Role-based collaboration</p>
+        <p><span></span> Real-time board updates</p>
+      </div>
+    </aside>
+
+    <div class="login-card glass-card">
+      <header>
+        <h2>Sign in</h2>
+        <p>Use your workspace credentials to continue.</p>
+      </header>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
+        <label class="form-field">
+          <span>Email</span>
+          <input type="email" formControlName="email" placeholder="you@company.com" autocomplete="email" />
+          @if (loginForm.controls.email.touched && loginForm.controls.email.invalid) {
+          <small class="field-error">Enter a valid email address.</small>
+          }
+        </label>
+
+        <label class="form-field">
+          <span>Password</span>
+          <input type="password" formControlName="password" placeholder="At least 8 characters" autocomplete="current-password" />
+          @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+          <small class="field-error">Password must be at least 8 characters.</small>
+          }
+        </label>
+
+        @if (authError()) {
+        <p class="error-text">{{ authError() }}</p>
+        }
+
+        <button class="primary" type="submit" [disabled]="isLoading()">
+          @if (isLoading()) {
+          <span class="button-loader"></span>
+          Signing in...
+          } @else {
+          Continue
+          }
+        </button>
+      </form>
+
+      <div class="demo-users">
+        <span>Quick demo:</span>
+        <button type="button" (click)="useDemoUser('admin@demo.com')">Admin</button>
+        <button type="button" (click)="useDemoUser('manager@demo.com')">Manager</button>
+        <button type="button" (click)="useDemoUser('developer@demo.com')">Developer</button>
+      </div>
+    </div>
+  </div>
+</section>

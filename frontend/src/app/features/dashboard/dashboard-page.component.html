@@ -1,0 +1,80 @@
+<section class="dashboard fade-up">
+  <header class="dashboard-header glass-card">
+    <div>
+      <p class="kicker">Overview</p>
+      <h2>Delivery Snapshot</h2>
+      <p class="subtitle">A clean status view of active project execution.</p>
+    </div>
+  </header>
+
+  <div class="stats-grid">
+    <article class="stat-card glass-card">
+      <p>Total tasks</p>
+      @if (loading()) {
+      <div class="skeleton-line"></div>
+      } @else {
+      <h3>{{ totalTasks }}</h3>
+      }
+      <small>Across all active projects</small>
+    </article>
+
+    <article class="stat-card glass-card">
+      <p>Completed</p>
+      @if (loading()) {
+      <div class="skeleton-line"></div>
+      } @else {
+      <h3>{{ completedTasks }}</h3>
+      }
+      <small>Tasks marked as done</small>
+    </article>
+
+    <article class="stat-card glass-card">
+      <p>Completion rate</p>
+      @if (loading()) {
+      <div class="skeleton-line"></div>
+      } @else {
+      <h3>{{ totalTasks ? ((completedTasks / totalTasks) * 100 | number : '1.0-0') : 0 }}%</h3>
+      }
+      <small>Current portfolio velocity</small>
+    </article>
+  </div>
+
+  <section class="projects-panel glass-card">
+    <div class="panel-header">
+      <h3>Project Progress</h3>
+      <p>Click a project to open its board</p>
+    </div>
+
+    @if (loading()) {
+    @for (loader of [1, 2, 3]; track loader) {
+    <div class="project-skeleton"></div>
+    }
+    } @else {
+    @if (!stats.length) {
+    <div class="empty-state">
+      <h4>No project data available</h4>
+      <p>Create a project and tasks to populate your dashboard metrics.</p>
+    </div>
+    }
+
+    @for (item of stats; track item.project.id) {
+    <article class="project-row" (click)="openBoard(item.project.id)">
+      <div class="title-block">
+        <h4>{{ item.project.name }}</h4>
+        <p>{{ item.project.description || 'No description yet.' }}</p>
+      </div>
+
+      <div class="progress-block">
+        <div class="numbers">
+          <strong>{{ item.progress }}%</strong>
+          <small>{{ item.doneTasks }}/{{ item.totalTasks }} done</small>
+        </div>
+        <div class="progress-track">
+          <span [style.width.%]="item.progress"></span>
+        </div>
+      </div>
+    </article>
+    }
+    }
+  </section>
+</section>
