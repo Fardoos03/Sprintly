@@ -4,11 +4,9 @@ A modern, local-first **Project Management Tool** inspired by simplified Jira/Tr
 
 ## 20s Product Demo 🎬
 
-<video src="./demo.mp4" controls width="960" preload="metadata">
-  Your browser does not support the video tag.
-</video>
+![Sprintly 20s Demo](./demo-preview.gif)
 
-If the embedded player does not load on your platform, open the video directly: [Watch demo.mp4](./demo.mp4)
+Watch HD video: [demo.mp4](./demo.mp4)
 
 It is built for fast team collaboration with:
 - Secure JWT authentication 🔐
